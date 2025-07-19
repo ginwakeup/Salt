@@ -1,0 +1,18 @@
+[project]
+name = "python-dag"
+version = "0.1.0"
+description = "Example Python DAG compiled using Salt framework."
+
+dependencies = ["salt", "setuptools"]
+requires-python = "<3.11"
+readme = "README.md"
+license = {text = "MIT"}
+
+[dependency-groups]
+dev = [
+    "pytest>=8.4.1",
+]
+
+[build-system]
+requires = ["setuptools", "wheel"]
+build-backend = "setuptools.build_meta"
