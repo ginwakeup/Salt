@@ -24,7 +24,7 @@ _sym_db = _symbol_database.Default()
 
 
 
-DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n,salt/backend/workflow_service/workflow.proto\x12\x0bsalt.server\"9\n\x13WorkflowBinaryChunk\x12\x13\n\x0bworkflow_id\x18\x01 \x01(\t\x12\r\n\x05\x63hunk\x18\x02 \x01(\x0c\"0\n\x0cUploadResult\x12\x0f\n\x07success\x18\x01 \x01(\x08\x12\x0f\n\x07message\x18\x02 \x01(\t2[\n\x08Workflow\x12O\n\x0cPostWorkflow\x12 .salt.server.WorkflowBinaryChunk\x1a\x19.salt.server.UploadResult\"\x00(\x01\x62\x06proto3')
+DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n,salt/backend/workflow_service/workflow.proto\x12\x0bsalt.server\"J\n\x13WorkflowBinaryChunk\x12\x13\n\x0bworkflow_id\x18\x01 \x01(\t\x12\r\n\x05\x63hunk\x18\x02 \x01(\x0c\x12\x0f\n\x07version\x18\x03 \x01(\t\"0\n\x0cUploadResult\x12\x0f\n\x07success\x18\x01 \x01(\x08\x12\x0f\n\x07message\x18\x02 \x01(\t2[\n\x08Workflow\x12O\n\x0cPostWorkflow\x12 .salt.server.WorkflowBinaryChunk\x1a\x19.salt.server.UploadResult\"\x00(\x01\x62\x06proto3')
 
 _globals = globals()
 _builder.BuildMessageAndEnumDescriptors(DESCRIPTOR, _globals)
@@ -32,9 +32,9 @@ _builder.BuildTopDescriptorsAndMessages(DESCRIPTOR, 'salt.backend.workflow_servi
 if not _descriptor._USE_C_DESCRIPTORS:
   DESCRIPTOR._loaded_options = None
   _globals['_WORKFLOWBINARYCHUNK']._serialized_start=61
-  _globals['_WORKFLOWBINARYCHUNK']._serialized_end=118
-  _globals['_UPLOADRESULT']._serialized_start=120
-  _globals['_UPLOADRESULT']._serialized_end=168
-  _globals['_WORKFLOW']._serialized_start=170
-  _globals['_WORKFLOW']._serialized_end=261
+  _globals['_WORKFLOWBINARYCHUNK']._serialized_end=135
+  _globals['_UPLOADRESULT']._serialized_start=137
+  _globals['_UPLOADRESULT']._serialized_end=185
+  _globals['_WORKFLOW']._serialized_start=187
+  _globals['_WORKFLOW']._serialized_end=278
 # @@protoc_insertion_point(module_scope)

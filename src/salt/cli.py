@@ -1,9 +1,9 @@
 import typer
-import grpc
 
 from pathlib import Path
 
 from salt.builder import py_builder
+from salt.backend.workflow_service import core
 from salt.utils.grpc import codegen
 
 app = typer.Typer()
@@ -56,26 +56,10 @@ def register_workflow(
     )
 ):
     """Given a path to a Project (.csproj or pyproject.toml), it builds and registers it to the Workflow Server."""
-    from salt.backend.workflow_service.workflow_pb2 import WorkflowBinaryChunk
-    from salt.backend.workflow_service.workflow_pb2_grpc import WorkflowStub
-
-    def request_generator(file_path: pathlib.Path):
-        with open(file_path, "rb") as f:
-            chunk_size = 1024 * 1024  # 1MB
-            first = True
-            while chunk := f.read(chunk_size):
-                yield WorkflowBinaryChunk(
-                    workflow_id="test",
-                    chunk=chunk
-                )
-                first = False
-
-    with grpc.insecure_channel('localhost:50051') as channel:
-        response = WorkflowStub(channel=channel).PostWorkflow(request_generator(path))
-        print(response.message)
+    core.register_workflow(path)
 
 
 if __name__ == '__main__':
     import pathlib
 
-    register_workflow(pathlib.Path(r"/Users/Iacopo/Documents/PyCharm/Salt/Salt/examples/python-dag/build/main.pex"))
+    register_workflow(pathlib.Path(r"/Users/Iacopo/Documents/PyCharm/Salt/Salt/examples/python-dag"))
