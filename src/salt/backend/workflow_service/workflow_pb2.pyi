@@ -4,15 +4,17 @@ from typing import ClassVar as _ClassVar, Optional as _Optional
 
 DESCRIPTOR: _descriptor.FileDescriptor
 
-class WorkflowBinaryChunk(_message.Message):
-    __slots__ = ("workflow_id", "chunk", "version")
+class Workflow(_message.Message):
+    __slots__ = ("workflow_id", "chunk", "version", "active")
     WORKFLOW_ID_FIELD_NUMBER: _ClassVar[int]
     CHUNK_FIELD_NUMBER: _ClassVar[int]
     VERSION_FIELD_NUMBER: _ClassVar[int]
+    ACTIVE_FIELD_NUMBER: _ClassVar[int]
     workflow_id: str
     chunk: bytes
     version: str
-    def __init__(self, workflow_id: _Optional[str] = ..., chunk: _Optional[bytes] = ..., version: _Optional[str] = ...) -> None: ...
+    active: bool
+    def __init__(self, workflow_id: _Optional[str] = ..., chunk: _Optional[bytes] = ..., version: _Optional[str] = ..., active: bool = ...) -> None: ...
 
 class UploadResult(_message.Message):
     __slots__ = ("success", "message")

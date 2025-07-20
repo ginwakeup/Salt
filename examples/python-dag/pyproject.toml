@@ -3,7 +3,10 @@ name = "python-dag"
 version = "0.1.0"
 description = "Example Python DAG compiled using Salt framework."
 
-dependencies = ["salt", "setuptools"]
+dependencies = [
+    "salt @ file:///Users/Iacopo/Documents/PyCharm/Salt/Salt",
+    "setuptools"
+]
 requires-python = "<3.11"
 readme = "README.md"
 license = {text = "MIT"}

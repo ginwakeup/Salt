@@ -12,7 +12,8 @@ dependencies = [
     "pex>=2.46.2",
     "setuptools>=80.9.0",
     "loguru<1.0",
-    "redis<7.0"
+    "redis<7.0",
+    "build<2.0"
 ]
 
 requires-python = "<3.11"

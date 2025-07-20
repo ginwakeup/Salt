@@ -25,7 +25,7 @@ if _version_not_supported:
     )
 
 
-class WorkflowStub(object):
+class WorkflowServiceStub(object):
     """Missing associated documentation comment in .proto file."""
 
     def __init__(self, channel):
@@ -35,13 +35,13 @@ class WorkflowStub(object):
             channel: A grpc.Channel.
         """
         self.PostWorkflow = channel.stream_unary(
-                '/salt.server.Workflow/PostWorkflow',
-                request_serializer=salt_dot_backend_dot_workflow__service_dot_workflow__pb2.WorkflowBinaryChunk.SerializeToString,
+                '/salt.server.WorkflowService/PostWorkflow',
+                request_serializer=salt_dot_backend_dot_workflow__service_dot_workflow__pb2.Workflow.SerializeToString,
                 response_deserializer=salt_dot_backend_dot_workflow__service_dot_workflow__pb2.UploadResult.FromString,
                 _registered_method=True)
 
 
-class WorkflowServicer(object):
+class WorkflowServiceServicer(object):
     """Missing associated documentation comment in .proto file."""
 
     def PostWorkflow(self, request_iterator, context):
@@ -51,22 +51,22 @@ class WorkflowServicer(object):
         raise NotImplementedError('Method not implemented!')
 
 
-def add_WorkflowServicer_to_server(servicer, server):
+def add_WorkflowServiceServicer_to_server(servicer, server):
     rpc_method_handlers = {
             'PostWorkflow': grpc.stream_unary_rpc_method_handler(
                     servicer.PostWorkflow,
-                    request_deserializer=salt_dot_backend_dot_workflow__service_dot_workflow__pb2.WorkflowBinaryChunk.FromString,
+                    request_deserializer=salt_dot_backend_dot_workflow__service_dot_workflow__pb2.Workflow.FromString,
                     response_serializer=salt_dot_backend_dot_workflow__service_dot_workflow__pb2.UploadResult.SerializeToString,
             ),
     }
     generic_handler = grpc.method_handlers_generic_handler(
-            'salt.server.Workflow', rpc_method_handlers)
+            'salt.server.WorkflowService', rpc_method_handlers)
     server.add_generic_rpc_handlers((generic_handler,))
-    server.add_registered_method_handlers('salt.server.Workflow', rpc_method_handlers)
+    server.add_registered_method_handlers('salt.server.WorkflowService', rpc_method_handlers)
 
 
  # This class is part of an EXPERIMENTAL API.
-class Workflow(object):
+class WorkflowService(object):
     """Missing associated documentation comment in .proto file."""
 
     @staticmethod
@@ -83,8 +83,8 @@ class Workflow(object):
         return grpc.experimental.stream_unary(
             request_iterator,
             target,
-            '/salt.server.Workflow/PostWorkflow',
-            salt_dot_backend_dot_workflow__service_dot_workflow__pb2.WorkflowBinaryChunk.SerializeToString,
+            '/salt.server.WorkflowService/PostWorkflow',
+            salt_dot_backend_dot_workflow__service_dot_workflow__pb2.Workflow.SerializeToString,
             salt_dot_backend_dot_workflow__service_dot_workflow__pb2.UploadResult.FromString,
             options,
             channel_credentials,

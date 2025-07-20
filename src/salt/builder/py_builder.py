@@ -1,6 +1,9 @@
+import glob
 import pathlib
+import subprocess
 import sys
 
+import build
 import typer
 
 from pex.bin.pex import main as pex_main
@@ -14,17 +17,24 @@ def build_pex(pyproject_path: pathlib.Path):
         logger.error(f"Error: No pyproject.toml found at {pyproject_file}")
         raise typer.Exit(code=1)
 
-    build_output = (pyproject_path / "build").absolute()
+    build_output = (pyproject_path / "build").resolve()
+    pyproject_path = pyproject_path.resolve()
+    dist_location = pyproject_path / "dist"
+
     logger.info(f"Building project: {pyproject_path} to: {build_output}")
 
-    logger.info(f"pyproject_path project into executable...")
+    builder = build.ProjectBuilder(pyproject_path)
+    builder.build('wheel', output_directory=dist_location)
+
+    logger.info(f"Building {pyproject_path} project into executable...")
+    wheel = glob.glob(f"{str(dist_location)}/**/*.whl", recursive=True).pop()
 
     sys.argv = [
         "pex",
-        "requests",  # example requirement
+        f"{wheel}",
         "-o",
         f"{build_output}/main.pex",
-        "-e",
+        "-m",
         f"{pyproject_path.name}.main:main",
     ]
 

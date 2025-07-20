@@ -12,6 +12,11 @@ from loguru import logger
 
 class WorkflowService(workflow_pb2_grpc.WorkflowServicer):
     def PostWorkflow(self, request_iterator, context):
+        """This endpoint is reached by users when running `salt register-workflow` command.
+
+        After storing the Workflow artifact uploaded by the user, the Workflow is stored in the Graph Table in Redis.
+
+        """
         first_chunk = next(request_iterator)
         cwd = Path.cwd().absolute()
         uploads_dir = Path(__file__).parent / "uploads"

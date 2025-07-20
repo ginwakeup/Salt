@@ -3,7 +3,6 @@ import typer
 from pathlib import Path
 
 from salt.builder import py_builder
-from salt.backend.workflow_service import core
 from salt.utils.grpc import codegen
 
 app = typer.Typer()
@@ -56,6 +55,8 @@ def register_workflow(
     )
 ):
     """Given a path to a Project (.csproj or pyproject.toml), it builds and registers it to the Workflow Server."""
+    from salt.backend.workflow_service import core
+
     core.register_workflow(path)
 
 
