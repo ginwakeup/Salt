@@ -1,0 +1,41 @@
+import os
+
+import grpc
+
+from pathlib import Path
+
+from concurrent.futures import ThreadPoolExecutor
+
+from salt.backend.workflow_service import workflow_pb2, workflow_pb2_grpc
+from loguru import logger
+
+
+class WorkflowService(workflow_pb2_grpc.WorkflowServicer):
+    def PostWorkflow(self, request_iterator, context):
+        first_chunk = next(request_iterator)
+        cwd = Path.cwd().absolute()
+        uploads_dir = Path(__file__).parent / "uploads"
+        os.makedirs(uploads_dir, exist_ok=True)
+
+        file_path = uploads_dir / first_chunk.workflow_id
+
+        with open(file_path, "wb") as f:
+            f.write(first_chunk.chunk)
+            for chunk in request_iterator:
+                f.write(chunk.chunk)
+
+        return workflow_pb2.UploadResult(success=True, message="Upload complete")
+
+
+def serve():
+    port = "50051"
+    logger.info(f"Starting Workflow gRPC Server on port {port}...")
+    server = grpc.server(ThreadPoolExecutor(max_workers=10))
+    workflow_pb2_grpc.add_WorkflowServicer_to_server(WorkflowService(), server)
+    server.add_insecure_port(f"[::]:{port}")
+    server.start()
+    server.wait_for_termination()
+
+
+if __name__ == '__main__':
+    serve()

@@ -5,7 +5,15 @@ description = "Default template for PDM package"
 authors = [
     {name = "ginwakeup", email = "iacopoantonelli@gmail.com"},
 ]
-dependencies = ["nuitka>=2.7.12", "typer>=0.16.0", "toml>=0.10.2", "pex>=2.46.2", "setuptools>=80.9.0"]
+dependencies = [
+    "nuitka>=2.7.12",
+    "typer>=0.16.0",
+    "toml>=0.10.2",
+    "pex>=2.46.2",
+    "setuptools>=80.9.0",
+    "loguru<1.0"
+]
+
 requires-python = "<3.11"
 readme = "README.md"
 license = {text = "MIT"}
@@ -13,7 +21,9 @@ license = {text = "MIT"}
 [project.scripts]
 salt = "salt.cli:app"
 
-[dependency-groups]
+
+[project.optional-dependencies]
 dev = [
     "pytest>=8.4.1",
+    "grpcio-tools"
 ]

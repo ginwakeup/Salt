@@ -1,0 +1,1 @@
+salt register-workflow ../examples/python-dag/build/main.pex

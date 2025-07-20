@@ -47,17 +47,25 @@ The publishing process is yet to be defined.
 * Provide a solid data driven & event driven integration/approach
 
 ## Architecture Notes
+
+Developer
 [Dev's Code: graph.py / graph.cs]
     → Developer writes code in Python or C# using Salt framework to define Workflows and Tasks.
     ↓
+
+Workflow Build
 [Salt Build Tool - Python]
     → Builds PEX/.exe/Docker/.zip
     → Uploads binary + metadata
     → Registers task type/version/schema
 [Salt Build Tool - C#]
+    → TODO
+
+Workflow Registry
+[Workflow Registry + Metadata DB]
     ↓
-[Task Registry + Metadata DB]
-    ↓
+
+Scheduling
 [Scheduler]
     → Event/Data change triggers workflows or task runs.
     → Queues task (task type + binary ref + input data)
@@ -65,6 +73,8 @@ The publishing process is yet to be defined.
         Workers lock a task and execute it, finally storing returned data in the backend database so the scheduler can access it.
         Q. how do inputs work for first queued task?
     ↓
+
+Workflow Pickup & Execution / Workers
 [Generic Worker Fleet (K8s / Celery)]
     → Locks and picks task on Tasks page
     → Pull task binary from task resource
@@ -73,3 +83,28 @@ The publishing process is yet to be defined.
         Args are stored in a backend resource such as Redis. The Task framework automatically pulls these and passes it to code.
         XCOM similar approach? A lot of problems with serialization especially with custom types.
     → Reports status/output
+
+
+## How Tos
+
+### Build Python Workflows
+> pip install salt
+> salt build <project_path>
+
+### Generate Server gRPC Code
+> pip install salt
+> salt generate-server-code 
+e.g.
+> salt generate-server-code /Users/Iacopo/Documents/PyCharm/Salt/Salt/src/salt/server/grpc/protos /Users/Iacopo/Documents/PyCharm/Salt/Salt/src
+
+Note: Protobuf Python Codegen relies on the protos folder structure to generate python imports.
+Therefore, it's important to keep a mirrored sub-folder tree inside `/grpc/protos` so that folder tree is used to build
+the imports in the generated packages.
+e.g. in `workflow_pb2_grpc` we then get:
+
+```python
+from salt.server import workflow_pb2 as salt_dot_server_dot_workflow__pb2
+```
+instead of 
+```python
+import workflow_pb2```
