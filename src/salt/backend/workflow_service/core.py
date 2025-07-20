@@ -19,7 +19,8 @@ def register_workflow(path: Path):
             while chunk := f.read(chunk_size):
                 yield Workflow(
                     workflow_id="test",
-                    chunk=chunk
+                    chunk=chunk,
+                    owner="meself" # TODO this info should be extracted from a metadata file
                 )
                 first = False
 
@@ -33,6 +34,5 @@ def register_workflow(path: Path):
         raise Exception("No build artifacts found! Make sure you build your project first using `salt build <path>`.")
 
     with grpc.insecure_channel("localhost:50051") as channel:
-
-        response = WorkflowServiceStub(channel=channel).PostWorkflow(request_generator(pex.pop()))
-        print(response.message)
+        response = WorkflowServiceStub(channel=channel).RegisterWorkflow(request_generator(pex.pop()))
+        logger.info(response.message)

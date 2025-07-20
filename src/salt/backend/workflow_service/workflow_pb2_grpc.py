@@ -34,17 +34,28 @@ class WorkflowServiceStub(object):
         Args:
             channel: A grpc.Channel.
         """
-        self.PostWorkflow = channel.stream_unary(
-                '/salt.server.WorkflowService/PostWorkflow',
+        self.RegisterWorkflow = channel.stream_unary(
+                '/salt.server.WorkflowService/RegisterWorkflow',
                 request_serializer=salt_dot_backend_dot_workflow__service_dot_workflow__pb2.Workflow.SerializeToString,
-                response_deserializer=salt_dot_backend_dot_workflow__service_dot_workflow__pb2.UploadResult.FromString,
+                response_deserializer=salt_dot_backend_dot_workflow__service_dot_workflow__pb2.Result.FromString,
+                _registered_method=True)
+        self.ModifyWorkflow = channel.stream_unary(
+                '/salt.server.WorkflowService/ModifyWorkflow',
+                request_serializer=salt_dot_backend_dot_workflow__service_dot_workflow__pb2.Workflow.SerializeToString,
+                response_deserializer=salt_dot_backend_dot_workflow__service_dot_workflow__pb2.Result.FromString,
                 _registered_method=True)
 
 
 class WorkflowServiceServicer(object):
     """Missing associated documentation comment in .proto file."""
 
-    def PostWorkflow(self, request_iterator, context):
+    def RegisterWorkflow(self, request_iterator, context):
+        """Missing associated documentation comment in .proto file."""
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
+    def ModifyWorkflow(self, request_iterator, context):
         """Missing associated documentation comment in .proto file."""
         context.set_code(grpc.StatusCode.UNIMPLEMENTED)
         context.set_details('Method not implemented!')
@@ -53,10 +64,15 @@ class WorkflowServiceServicer(object):
 
 def add_WorkflowServiceServicer_to_server(servicer, server):
     rpc_method_handlers = {
-            'PostWorkflow': grpc.stream_unary_rpc_method_handler(
-                    servicer.PostWorkflow,
+            'RegisterWorkflow': grpc.stream_unary_rpc_method_handler(
+                    servicer.RegisterWorkflow,
                     request_deserializer=salt_dot_backend_dot_workflow__service_dot_workflow__pb2.Workflow.FromString,
-                    response_serializer=salt_dot_backend_dot_workflow__service_dot_workflow__pb2.UploadResult.SerializeToString,
+                    response_serializer=salt_dot_backend_dot_workflow__service_dot_workflow__pb2.Result.SerializeToString,
+            ),
+            'ModifyWorkflow': grpc.stream_unary_rpc_method_handler(
+                    servicer.ModifyWorkflow,
+                    request_deserializer=salt_dot_backend_dot_workflow__service_dot_workflow__pb2.Workflow.FromString,
+                    response_serializer=salt_dot_backend_dot_workflow__service_dot_workflow__pb2.Result.SerializeToString,
             ),
     }
     generic_handler = grpc.method_handlers_generic_handler(
@@ -70,7 +86,7 @@ class WorkflowService(object):
     """Missing associated documentation comment in .proto file."""
 
     @staticmethod
-    def PostWorkflow(request_iterator,
+    def RegisterWorkflow(request_iterator,
             target,
             options=(),
             channel_credentials=None,
@@ -83,9 +99,36 @@ class WorkflowService(object):
         return grpc.experimental.stream_unary(
             request_iterator,
             target,
-            '/salt.server.WorkflowService/PostWorkflow',
+            '/salt.server.WorkflowService/RegisterWorkflow',
             salt_dot_backend_dot_workflow__service_dot_workflow__pb2.Workflow.SerializeToString,
-            salt_dot_backend_dot_workflow__service_dot_workflow__pb2.UploadResult.FromString,
+            salt_dot_backend_dot_workflow__service_dot_workflow__pb2.Result.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def ModifyWorkflow(request_iterator,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.stream_unary(
+            request_iterator,
+            target,
+            '/salt.server.WorkflowService/ModifyWorkflow',
+            salt_dot_backend_dot_workflow__service_dot_workflow__pb2.Workflow.SerializeToString,
+            salt_dot_backend_dot_workflow__service_dot_workflow__pb2.Result.FromString,
             options,
             channel_credentials,
             insecure,

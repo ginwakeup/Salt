@@ -3,7 +3,6 @@ import typer
 from pathlib import Path
 
 from salt.builder import py_builder
-from salt.utils.grpc import codegen
 
 app = typer.Typer()
 
@@ -32,6 +31,8 @@ def generate_server_code(
     ),
 ):
     """Generates gRPC code."""
+    from salt.utils.grpc import codegen
+
     codegen.generate_code(proto_path, output_dir)
 
 

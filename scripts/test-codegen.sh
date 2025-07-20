@@ -1,1 +1,0 @@
-salt generate-server-code ../src/salt/backend/workflow_service/grpc/protos ../src
