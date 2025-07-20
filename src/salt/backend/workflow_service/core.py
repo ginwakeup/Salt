@@ -4,8 +4,8 @@ import grpc
 
 from pathlib import Path
 
-from salt.backend.workflow_service.workflow_pb2 import WorkflowBinaryChunk
-from salt.backend.workflow_service.workflow_pb2_grpc import WorkflowStub
+from salt.backend.workflow_service.workflow_pb2 import Workflow
+from salt.backend.workflow_service.workflow_pb2_grpc import WorkflowServiceStub
 
 from loguru import logger
 
@@ -17,7 +17,7 @@ def register_workflow(path: Path):
             chunk_size = 1024 * 1024  # 1MB
             first = True
             while chunk := f.read(chunk_size):
-                yield WorkflowBinaryChunk(
+                yield Workflow(
                     workflow_id="test",
                     chunk=chunk
                 )
@@ -34,5 +34,5 @@ def register_workflow(path: Path):
 
     with grpc.insecure_channel("localhost:50051") as channel:
 
-        response = WorkflowStub(channel=channel).PostWorkflow(request_generator(pex.pop()))
+        response = WorkflowServiceStub(channel=channel).PostWorkflow(request_generator(pex.pop()))
         print(response.message)

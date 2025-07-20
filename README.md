@@ -84,12 +84,19 @@ Workflow Pickup & Execution / Workers
         XCOM similar approach? A lot of problems with serialization especially with custom types.
     → Reports status/output
 
-
-## How Tos
-
-### Build Python Workflows
+## Build Python Workflows
 > pip install salt
 > salt build <project_path>
+
+The previous command outputs a `main.pex` file built from your python workflow wheel.
+This file is a standalone executable which bakes in all the dependencies needed to execute your workflow.
+
+## Register a Python Workflow
+To register a Python Workflow and Schedule it:
+> pip install salt
+> salt register-workflow <pyproject_path>
+
+The project must have been built already through `salt build`.
 
 ### Generate Server gRPC Code
 > pip install salt

@@ -10,7 +10,7 @@ from salt.backend.workflow_service import workflow_pb2, workflow_pb2_grpc
 from loguru import logger
 
 
-class WorkflowService(workflow_pb2_grpc.WorkflowServicer):
+class WorkflowService(workflow_pb2_grpc.WorkflowServiceServicer):
     def PostWorkflow(self, request_iterator, context):
         """This endpoint is reached by users when running `salt register-workflow` command.
 
@@ -36,7 +36,7 @@ def serve():
     port = "50051"
     logger.info(f"Starting Workflow gRPC Server on port {port}...")
     server = grpc.server(ThreadPoolExecutor(max_workers=10))
-    workflow_pb2_grpc.add_WorkflowServicer_to_server(WorkflowService(), server)
+    workflow_pb2_grpc.add_WorkflowServiceServicer_to_server(WorkflowService(), server)
     server.add_insecure_port(f"[::]:{port}")
     server.start()
     server.wait_for_termination()
