@@ -7,6 +7,19 @@ services:
       - '6379:6379'
     command: redis-server --save 20 1 --loglevel warning
 
+  minio:
+    image: minio/minio
+    container_name: minio
+    ports:
+      - "9000:9000"  # S3 API port
+      - "9001:9001"  # Web UI
+    environment:
+      MINIO_ROOT_USER: miniadmin
+      MINIO_ROOT_PASSWORD: miniadmin
+    volumes:
+      - minio_data:/data
+    command: server /data --console-address ":9001"
+
   salt_workflow_service:
     image: salt:workflow-service
     build:
@@ -14,3 +27,6 @@ services:
     ports:
       - 50051:50051
     entrypoint: "salt workflow-service"
+
+volumes:
+  minio_data:

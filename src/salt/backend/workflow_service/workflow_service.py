@@ -1,4 +1,6 @@
 import os
+import io
+from mailcap import lineno_sort_key
 
 import grpc
 
@@ -23,22 +25,11 @@ class WorkflowService(workflow_pb2_grpc.WorkflowServiceServicer):
         After storing the Workflow artifact uploaded by the user, the Workflow is stored in the Graph Table in Redis.
 
         """
-        logger.info("Receiving Register Workflow request.")
-        first_chunk = next(request_iterator)
-        uploads_dir = Path(__file__).parent / "uploads"
-        os.makedirs(uploads_dir, exist_ok=True)
+        logger.info("Received Register Workflow request.")
 
-        file_path = uploads_dir / first_chunk.workflow_id
-
-        with open(file_path, "wb") as f:
-            logger.debug(f"Storing file in: {file_path}")
-
-            f.write(first_chunk.chunk)
-            for chunk in request_iterator:
-                f.write(chunk.chunk)
+        self._workflow_registry.register_workflow(request_iterator)
 
         logger.info("Workflow File Stored.")
-        self._workflow_registry.register_workflow(chunk)
 
         return workflow_pb2.Result(success=True, message="Upload complete")
 
