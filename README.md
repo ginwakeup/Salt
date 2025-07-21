@@ -56,14 +56,13 @@ Developer
 Workflow Build
 [Salt Build Tool - Python]
     → Builds PEX/.exe/Docker/.zip
-    → Uploads binary + metadata
-    → Registers task type/version/schema
 [Salt Build Tool - C#]
     → TODO
 
 Workflow Registry
 [Workflow Registry + Metadata DB]
-    ↓
+    → User registers workflow using Salt Workflow-Registry command
+    → Workflow registry stores workflow metadata in Redis backend and binary in S3 storage.
 
 Scheduling
 [Scheduler]
@@ -114,4 +113,17 @@ from salt.server import workflow_pb2 as salt_dot_server_dot_workflow__pb2
 ```
 instead of 
 ```python
-import workflow_pb2```
+import workflow_pb2
+```
+
+# Workflow Registry
+The workflow registry backend takes care of ingesting, registering and storing workflow binaries.
+
+The workflow metadata are stored in a table registry using Redis as a backend, and their binaries are stored in
+a S3 bucket.
+Both metadata and binaries can be found using the unique `key`.
+
+The workflow registry table is then consulted by the Scheduler, which in conjunction with the scheduling 
+configuration, will take care of executing workflows.
+
+# Scheduler
