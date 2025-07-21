@@ -8,6 +8,10 @@ service WorkflowService {
     rpc ModifyWorkflow(stream Workflow) returns (Result) {}
 }
 
+message Trigger {
+    string type = 1;
+}
+
 /**
 Identifies a Workflow Binary object.
  */
@@ -17,6 +21,8 @@ message Workflow {
     string version = 3; // Workflow version.
     bool paused = 4; // Indicates whether the Workflow can be scheduled or not.
     string owner = 5; // Owner of the workflow.
+    map<string, string> schedule = 6; // Workflow schedule dictionary.
+    repeated Trigger triggers = 7;
 }
 
 message Result {

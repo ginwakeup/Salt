@@ -3,6 +3,7 @@ import io
 
 import redis
 import boto3
+import json
 
 from salt.backend.workflow_service import workflow_pb2
 
@@ -28,7 +29,8 @@ class WorkflowRegistry:
         """This method registers a user uploaded workflow in the backend registry."""
         first_chunk: workflow_pb2.Workflow = next(request_iterator)
         version = first_chunk.version or "unknown"
-        key = f"{first_chunk.workflow_id}/{version}/workflow.pex"
+        s3_key = f"{first_chunk.workflow_id}/{version}/workflow.pex"
+        redis_key = f"{first_chunk.owner}:{version}:{first_chunk.workflow_id}"
 
         # Wrap iterator so we can prepend the first message
         def prepend_first():
@@ -38,17 +40,12 @@ class WorkflowRegistry:
         wf_dict = MessageToDict(first_chunk, preserving_proto_field_name=True)
         wf_dict.pop("chunk")
 
-        self._redis.hset(key, mapping=wf_dict)
+        self._redis.set(redis_key, json.dumps(wf_dict))
         logger.info("Workflow registered in the backend.")
 
-        if not first_chunk.paused:
-            self._redis.sadd("workflow:active", key)
-        if first_chunk.owner:
-            self._redis.sadd(f"workflow:owner:{first_chunk.owner}", key)
+        self.s3_multipart_upload(s3_key, prepend_first())
 
-        self.multipart_upload(key, prepend_first())
-
-    def multipart_upload(self, key, request_iterator):
+    def s3_multipart_upload(self, key, request_iterator):
         upload_id = self._s3.create_multipart_upload(Bucket="workflows", Key=key)['UploadId']
         parts = []
         part_number = 1
@@ -90,9 +87,9 @@ class WorkflowRegistry:
                 UploadId=upload_id,
                 MultipartUpload={"Parts": parts}
             )
-            print("✅ Upload successful")
+            logger.info("Workflow registered successfully.")
 
         except Exception as e:
-            print("❌ Upload failed, aborting:", e)
+            logger.info("Could not register workflow: ", e)
             self._s3.abort_multipart_upload(Bucket="workflows", Key=key, UploadId=upload_id)
             raise

@@ -127,3 +127,6 @@ The workflow registry table is then consulted by the Scheduler, which in conjunc
 configuration, will take care of executing workflows.
 
 # Scheduler
+Scheduling must be configured through a `salt.yaml` file placed in the workflow folder.
+
+The `salt.yaml` is evaluated and pushed to the Workflow Registry on Workflow Registration (`salt register-workflow` command).

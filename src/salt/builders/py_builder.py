@@ -1,6 +1,5 @@
 import glob
 import pathlib
-import subprocess
 import sys
 
 import build
@@ -13,6 +12,7 @@ from loguru import logger
 def build_pex(pyproject_path: pathlib.Path):
     """Given the path to a python project, builds it into a .pex file using pex."""
     pyproject_file = pyproject_path / "pyproject.toml"
+
     if not pyproject_file.exists():
         logger.error(f"Error: No pyproject.toml found at {pyproject_file}")
         raise typer.Exit(code=1)

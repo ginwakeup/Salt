@@ -1,22 +1,15 @@
-import os
-import io
-from mailcap import lineno_sort_key
-
 import grpc
-
-from pathlib import Path
 
 from concurrent.futures import ThreadPoolExecutor
 
 from salt.backend.workflow_service import workflow_pb2, workflow_pb2_grpc, workflow_registry
-from loguru import logger
 
-from salt.backend.workflow_service.workflow_registry import WorkflowRegistry
+from loguru import logger
 
 
 class WorkflowService(workflow_pb2_grpc.WorkflowServiceServicer):
     def __init__(self):
-        self._workflow_registry = WorkflowRegistry()
+        self._workflow_registry = workflow_registry.WorkflowRegistry()
         super().__init__()
 
     def RegisterWorkflow(self, request_iterator, context):

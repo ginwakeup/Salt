@@ -1,0 +1,12 @@
+workflow_id: python-dag
+version: "1.0"
+paused: false
+
+schedule:
+  type: cron
+  cron: "* * * * *"  # every day at 8 AM
+
+triggers:
+  - type: time
+
+owner: "myself"
