@@ -24,9 +24,11 @@ def register_workflow(project_path: Path):
         with open(file_path, "rb") as f:
             chunk_size = 1024 * 1024  # 1MB
             while chunk := f.read(chunk_size):
-                workflow.MergeFrom(Workflow(
-                    chunk=chunk,
-                ))
+                workflow.MergeFrom(
+                    Workflow(
+                        chunk=chunk,
+                    )
+                )
                 yield workflow
 
     # Ensure the build folder exists and contains either a valid executable or pex file.
@@ -36,18 +38,22 @@ def register_workflow(project_path: Path):
     logger.info(f"Making sure the build folder exists...")
     pex = glob.glob(f"{str(project_path)}/**/*.pex", recursive=True)
     if not pex:
-        raise Exception("No build artifacts found! Make sure you build your project first using `salt build <path>`.")
+        raise Exception(
+            "No build artifacts found! Make sure you build your project first using `salt build <path>`."
+        )
 
     with open(salt_file, "r") as f:
         salt_data = yaml.safe_load(f)
     wf = ParseDict(salt_data, Workflow())
 
     with grpc.insecure_channel("localhost:50051") as channel:
-        response = WorkflowServiceStub(channel=channel).RegisterWorkflow(request_generator(wf, pex.pop()))
+        response = WorkflowServiceStub(channel=channel).RegisterWorkflow(
+            request_generator(wf, pex.pop())
+        )
         logger.info(response.message)
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     import pathlib
 
     register_workflow(pathlib.Path("../../../../examples/python-dag").absolute())

@@ -58,10 +58,18 @@ def register_workflow(
     """Given a path to a Project (.csproj or pyproject.toml), it builds and registers it to the Workflow Server."""
     from salt.backend.workflow_service import utils
 
-    core.register_workflow(path)
+    utils.register_workflow(path)
 
 
-if __name__ == '__main__':
+@app.command()
+def scheduler():
+    from salt.backend.scheduler import scheduler
+
+    scheduler.Scheduler().loop()
+
+
+if __name__ == "__main__":
     import pathlib
 
-    register_workflow(pathlib.Path(r"/Users/Iacopo/Documents/PyCharm/Salt/Salt/examples/python-dag"))
+    # register_workflow(pathlib.Path(r"/Users/Iacopo/Documents/PyCharm/Salt/Salt/examples/python-dag"))
+    scheduler()

@@ -1,10 +1,13 @@
 """The workflow registry class exposes utilities to manage Workflows in the workflow table."""
 import io
+from importlib.metadata import metadata
 
 import redis
 import boto3
 import json
+import uuid
 
+from salt import settings
 from salt.backend.workflow_service import workflow_pb2
 
 from google.protobuf.json_format import MessageToDict
@@ -17,14 +20,18 @@ MIN_PART_SIZE = 5 * 1024 * 1024  # 5MB
 
 class WorkflowRegistry:
     def __init__(self):
-        self._redis = redis.Redis(host="localhost", port=6379, db=0)
+        self._redis = redis.Redis(
+            host=settings.redis_settings.redis_url,
+            port=settings.redis_settings.redis_port,
+            db=settings.redis_settings.redis_workflow_db,
+        )
         self._s3 = boto3.client(
             "s3",
             endpoint_url="http://localhost:9000",  # or http://minio:9000 in docker-compose
             aws_access_key_id="miniadmin",
-            aws_secret_access_key="miniadmin"
+            aws_secret_access_key="miniadmin",
         )
-        
+
     def register_workflow(self, request_iterator):
         """This method registers a user uploaded workflow in the backend registry."""
         first_chunk: workflow_pb2.Workflow = next(request_iterator)
@@ -37,16 +44,24 @@ class WorkflowRegistry:
             yield first_chunk
             yield from request_iterator
 
-        wf_dict = MessageToDict(first_chunk, preserving_proto_field_name=True)
-        wf_dict.pop("chunk")
+        wf_meta = MessageToDict(first_chunk, preserving_proto_field_name=True)
+        wf_meta.pop("chunk")
+        uid = str(uuid.uuid4())
+        wf_meta["id"] = uid
 
-        self._redis.set(redis_key, json.dumps(wf_dict))
+        self._redis.set(redis_key, json.dumps(wf_meta))
+
+        # We do keep a light weighted version of metadata for s3.
+        wf_meta.pop("triggers")
+        wf_meta.pop("schedule")
         logger.info("Workflow registered in the backend.")
 
-        self.s3_multipart_upload(s3_key, prepend_first())
+        self.s3_multipart_upload(s3_key, prepend_first(), wf_meta)
 
-    def s3_multipart_upload(self, key, request_iterator):
-        upload_id = self._s3.create_multipart_upload(Bucket="workflows", Key=key)['UploadId']
+    def s3_multipart_upload(self, key, request_iterator, wf_meta):
+        upload_id = self._s3.create_multipart_upload(Bucket="workflows", Key=key, Metadata=wf_meta)[
+            "UploadId"
+        ]
         parts = []
         part_number = 1
         buffer = io.BytesIO()
@@ -91,5 +106,7 @@ class WorkflowRegistry:
 
         except Exception as e:
             logger.info("Could not register workflow: ", e)
-            self._s3.abort_multipart_upload(Bucket="workflows", Key=key, UploadId=upload_id)
+            self._s3.abort_multipart_upload(
+                Bucket="workflows", Key=key, UploadId=upload_id
+            )
             raise

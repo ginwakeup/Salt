@@ -14,7 +14,6 @@ class ExampleWorkflow(workflow.Workflow):
         self.my_first_task >> self.my_second_task
 
 
-
 def main():
     ExampleWorkflow().run()
 

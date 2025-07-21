@@ -15,7 +15,7 @@ class Workflow:
 
     def _register_tasks(self):
         for name, member in inspect.getmembers(self, predicate=inspect.ismethod):
-            if getattr(member, '_is_task', False):
+            if getattr(member, "_is_task", False):
                 self._functions[name] = member
                 self.tasks[name] = TaskWrapper(name, member, self)
                 self.dependencies[name] = set()

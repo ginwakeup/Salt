@@ -24,7 +24,7 @@ def build_pex(pyproject_path: pathlib.Path):
     logger.info(f"Building project: {pyproject_path} to: {build_output}")
 
     builder = build.ProjectBuilder(pyproject_path)
-    builder.build('wheel', output_directory=dist_location)
+    builder.build("wheel", output_directory=dist_location)
 
     logger.info(f"Building {pyproject_path} project into executable...")
     wheel = glob.glob(f"{str(dist_location)}/**/*.whl", recursive=True).pop()

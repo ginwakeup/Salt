@@ -13,14 +13,26 @@ class Trigger(_message.Message):
     def __init__(self, type: _Optional[str] = ...) -> None: ...
 
 class Workflow(_message.Message):
-    __slots__ = ("workflow_id", "chunk", "version", "paused", "owner", "schedule", "triggers")
+    __slots__ = (
+        "workflow_id",
+        "chunk",
+        "version",
+        "paused",
+        "owner",
+        "schedule",
+        "triggers",
+    )
+
     class ScheduleEntry(_message.Message):
         __slots__ = ("key", "value")
         KEY_FIELD_NUMBER: _ClassVar[int]
         VALUE_FIELD_NUMBER: _ClassVar[int]
         key: str
         value: str
-        def __init__(self, key: _Optional[str] = ..., value: _Optional[str] = ...) -> None: ...
+        def __init__(
+            self, key: _Optional[str] = ..., value: _Optional[str] = ...
+        ) -> None: ...
+
     WORKFLOW_ID_FIELD_NUMBER: _ClassVar[int]
     CHUNK_FIELD_NUMBER: _ClassVar[int]
     VERSION_FIELD_NUMBER: _ClassVar[int]
@@ -35,7 +47,16 @@ class Workflow(_message.Message):
     owner: str
     schedule: _containers.ScalarMap[str, str]
     triggers: _containers.RepeatedCompositeFieldContainer[Trigger]
-    def __init__(self, workflow_id: _Optional[str] = ..., chunk: _Optional[bytes] = ..., version: _Optional[str] = ..., paused: bool = ..., owner: _Optional[str] = ..., schedule: _Optional[_Mapping[str, str]] = ..., triggers: _Optional[_Iterable[_Union[Trigger, _Mapping]]] = ...) -> None: ...
+    def __init__(
+        self,
+        workflow_id: _Optional[str] = ...,
+        chunk: _Optional[bytes] = ...,
+        version: _Optional[str] = ...,
+        paused: bool = ...,
+        owner: _Optional[str] = ...,
+        schedule: _Optional[_Mapping[str, str]] = ...,
+        triggers: _Optional[_Iterable[_Union[Trigger, _Mapping]]] = ...,
+    ) -> None: ...
 
 class Result(_message.Message):
     __slots__ = ("success", "message")

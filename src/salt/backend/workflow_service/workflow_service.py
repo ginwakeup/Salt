@@ -2,7 +2,11 @@ import grpc
 
 from concurrent.futures import ThreadPoolExecutor
 
-from salt.backend.workflow_service import workflow_pb2, workflow_pb2_grpc, workflow_registry
+from salt.backend.workflow_service import (
+    workflow_pb2,
+    workflow_pb2_grpc,
+    workflow_registry,
+)
 
 from loguru import logger
 
@@ -37,5 +41,5 @@ def serve():
     server.wait_for_termination()
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     serve()

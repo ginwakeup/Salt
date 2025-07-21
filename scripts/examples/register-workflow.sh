@@ -1,1 +1,1 @@
-salt register-workflow ../examples/python-dag
+salt register-workflow ../../examples/python-dag
