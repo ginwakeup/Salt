@@ -3,9 +3,8 @@
 import time
 import json
 
-from datetime import timedelta
-
 import redis
+import pika
 
 from apscheduler.schedulers.background import BackgroundScheduler
 from apscheduler.triggers.interval import IntervalTrigger
@@ -16,19 +15,6 @@ from salt import settings
 from loguru import logger
 
 
-def parse_interval(value: str) -> timedelta:
-    unit = value[-1]
-    amount = int(value[:-1])
-    if unit == 's':
-        return timedelta(seconds=amount)
-    elif unit == 'm':
-        return timedelta(minutes=amount)
-    elif unit == 'h':
-        return timedelta(hours=amount)
-    else:
-        raise ValueError(f"Unknown time unit in interval: {value}")
-
-
 class Scheduler:
     def __init__(self):
         self._redis = redis.Redis(
@@ -36,6 +22,10 @@ class Scheduler:
             port=settings.redis_settings.redis_port,
             db=settings.redis_settings.redis_workflow_db,
         )
+        self._rabbit = pika.BlockingConnection(pika.ConnectionParameters(
+            host=settings.rabbit_settings.rabbit_url,
+            credentials=pika.PlainCredentials(settings.rabbit_settings.rabbit_user, settings.rabbit_settings.rabbit_password)
+        ))
 
     def loop(self):
         sched = BackgroundScheduler()
@@ -60,31 +50,47 @@ class Scheduler:
             logger.info("Shutting down scheduler...")
             sched.shutdown()
 
-    def trigger_workflow(self, workflow_data):
-        print(f"[{workflow_data['workflow_id']}] Triggering workflow v{workflow_data['version']}")
-        # TODO
-        # the trigger happens by posting a message to a rabbitmq topic consumed by a worker.
-        # Once the job has been picked by a worker, the workflow binary is executed, running the user code.
-        # The handling of KILL signal (e.g. to stop the workflow) is handled using Kafka.
-        # Once the job is picked by a worker, the worker starts a Kafka consumer on a Topic named after the workflow.
-        # This topic can be used to send messages such as KILL signals by the scheduler, to interrupt jobs.
+    def queue_workflow(self, workflow_data):
+        """Once a workflow reaches this point, it will be queued using the workflow.queue field.
+
+        The workflow.queue is used to set the rabbitmq queue to use to post the workflow schedule request.
+
+        Once the workflow is in the queue, it will be picked by a Worker, which will execute it.
+        TODO The handling of KILL signal (e.g. to stop the workflow) is handled using Kafka.
+          Once the job is picked by a worker, the worker starts listening for KILL signals through Kafka or similar.
+        """
+        channel = self._rabbit.channel()
+        queue = workflow_data.get("queue", "default")
+        queue = "workflows" if queue == "default" else queue
+
+        channel.queue_declare(queue="workflows", durable=True)
+        channel.basic_publish(
+            exchange='',
+            routing_key=queue,
+            body=json.dumps(workflow_data),
+            properties=pika.BasicProperties(
+                delivery_mode=2  # Make message persistent
+            )
+        )
+
+        logger.debug(f"Queued [{workflow_data['workflow_id']}] v{workflow_data['version']} to queue: {queue}")
+
 
     def schedule_workflow(self, scheduler, workflow_data):
         schedule = workflow_data.get("schedule", {})
         workflow_id = workflow_data["workflow_id"]
 
         if schedule.get("type") == "interval":
-            interval = parse_interval(schedule["every"])
             scheduler.add_job(
-                func=self.trigger_workflow,
-                trigger=IntervalTrigger(seconds=interval.total_seconds()),
+                func=self.queue_workflow,
+                trigger=IntervalTrigger(seconds=int(schedule["every_seconds"])),
                 id=workflow_data.get("id"),
                 args=[workflow_data],
                 replace_existing=True
             )
         elif schedule.get("type") == "cron":
             scheduler.add_job(
-                func=self.trigger_workflow,
+                func=self.queue_workflow,
                 trigger=CronTrigger.from_crontab(schedule["cron"]),
                 id=workflow_data.get("id"),
                 args=[workflow_data],

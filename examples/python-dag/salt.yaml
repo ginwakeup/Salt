@@ -3,10 +3,11 @@ version: "1.0"
 paused: false
 
 schedule:
-  type: cron
-  cron: "* * * * *"  # every day at 8 AM
+  type: "interval"
+  every_seconds: "5"
 
 triggers:
   - type: time
 
 owner: "myself"
+queue: "default"

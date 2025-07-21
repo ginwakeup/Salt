@@ -20,6 +20,18 @@ services:
       - minio_data:/data
     command: server /data --console-address ":9001"
 
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: rabbitmq
+    ports:
+      - "5672:5672"     # AMQP (for producers/consumers)
+      - "15672:15672"   # Web management UI
+    environment:
+      RABBITMQ_DEFAULT_USER: admin
+      RABBITMQ_DEFAULT_PASS: admin
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+
   salt_workflow_service:
     image: salt:workflow-service
     build:
@@ -28,5 +40,12 @@ services:
       - 50051:50051
     entrypoint: "salt workflow-service"
 
+  salt_scheduler:
+    image: salt:scheduler
+    build:
+      context: .
+    entrypoint: "salt scheduler"
+
 volumes:
   minio_data:
+  rabbitmq_data:

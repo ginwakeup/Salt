@@ -53,6 +53,10 @@ def register_workflow(project_path: Path):
         logger.info(response.message)
 
 
+def get_workflow_binary():
+    """Given workflow metadata, downloads the binary from S3."""
+    pass
+
 if __name__ == "__main__":
     import pathlib
 

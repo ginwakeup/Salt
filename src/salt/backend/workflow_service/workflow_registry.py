@@ -1,6 +1,6 @@
 """The workflow registry class exposes utilities to manage Workflows in the workflow table."""
 import io
-from importlib.metadata import metadata
+import pathlib
 
 import redis
 import boto3
@@ -27,9 +27,9 @@ class WorkflowRegistry:
         )
         self._s3 = boto3.client(
             "s3",
-            endpoint_url="http://localhost:9000",  # or http://minio:9000 in docker-compose
-            aws_access_key_id="miniadmin",
-            aws_secret_access_key="miniadmin",
+            endpoint_url=settings.s3_settings.s3_endpoint_url,
+            aws_access_key_id=settings.s3_settings.s3_aws_access_key_id,
+            aws_secret_access_key=settings.s3_settings.s3_aws_secret_access_key
         )
 
     def register_workflow(self, request_iterator):
@@ -110,3 +110,8 @@ class WorkflowRegistry:
                 Bucket="workflows", Key=key, UploadId=upload_id
             )
             raise
+
+    def s3_download_workflow_binary(self, workflow_file_path: pathlib.Path, workflow: workflow_pb2.Workflow):
+        s3_key = f"{workflow.workflow_id}/{workflow.version}/workflow.pex"
+
+        self._s3.download_file("workflows", s3_key, workflow_file_path)
