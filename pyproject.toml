@@ -6,7 +6,6 @@ authors = [
     {name = "ginwakeup", email = "iacopoantonelli@gmail.com"},
 ]
 dependencies = [
-    "nuitka>=2.7.12",
     "typer>=0.16.0",
     "toml>=0.10.2",
     "pex>=2.46.2",
@@ -19,7 +18,8 @@ dependencies = [
     "PyYaml",
     "apscheduler",
     "pydantic_settings",
-    "pika<2"
+    "pika<2",
+    "docker"
 ]
 
 requires-python = "<3.11"

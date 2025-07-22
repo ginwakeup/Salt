@@ -22,6 +22,12 @@ class S3Settings(BaseSettings):
     s3_aws_secret_access_key: Optional[str] = "miniadmin"
 
 
+class WorkflowServiceSettings(BaseSettings):
+    workflow_service_url: Optional[str] = "localhost"
+    workflow_service_port: Optional[str] = "50051"
+
+
 redis_settings = Redis()
 rabbit_settings = RabbitSettings()
 s3_settings = S3Settings()
+workflow_service_settings = WorkflowServiceSettings()

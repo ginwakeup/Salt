@@ -32,23 +32,19 @@ class Scheduler:
         sched.start()
 
         logger.info("Scanning Redis for active workflows...")
-        for key in self._redis.scan_iter(f"*"):
-            workflow_json = self._redis.get(key)
-            if not workflow_json:
-                continue
+        while True:
+            for key in self._redis.scan_iter(f"*"):
+                workflow_json = self._redis.get(key)
+                if not workflow_json:
+                    continue
 
-            workflow_data = json.loads(workflow_json)
-            if workflow_data.get("paused"):
-                continue
+                workflow_data = json.loads(workflow_json)
+                if workflow_data.get("paused"):
+                    continue
 
-            self.schedule_workflow(sched, workflow_data)
+                self.schedule_workflow(sched, workflow_data)
 
-        try:
-            while True:
-                time.sleep(5)  # Keep main thread alive
-        except (KeyboardInterrupt, SystemExit):
-            logger.info("Shutting down scheduler...")
-            sched.shutdown()
+            time.sleep(5)
 
     def queue_workflow(self, workflow_data):
         """Once a workflow reaches this point, it will be queued using the workflow.queue field.

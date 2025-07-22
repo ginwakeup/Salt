@@ -4,7 +4,7 @@ version = "0.1.0"
 description = "Example Python DAG compiled using Salt framework."
 
 dependencies = [
-    "salt @ file:///Users/Iacopo/Documents/PyCharm/Salt/Salt",
+    "salt @ file:///Users/Iacopo/Documents/PyCharm/Salt/Salt/dist/salt-0.1.0-py3-none-any.whl",
     "setuptools"
 ]
 requires-python = "<3.11"

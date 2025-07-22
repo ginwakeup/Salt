@@ -6,6 +6,7 @@ import yaml
 
 from pathlib import Path
 
+from salt.settings import workflow_service_settings
 from salt.backend.workflow_service.workflow_pb2 import Workflow
 from salt.backend.workflow_service.workflow_pb2_grpc import WorkflowServiceStub
 
@@ -46,7 +47,7 @@ def register_workflow(project_path: Path):
         salt_data = yaml.safe_load(f)
     wf = ParseDict(salt_data, Workflow())
 
-    with grpc.insecure_channel("localhost:50051") as channel:
+    with grpc.insecure_channel(f"{workflow_service_settings.workflow_service_url}:{workflow_service_settings.workflow_service_port}") as channel:
         response = WorkflowServiceStub(channel=channel).RegisterWorkflow(
             request_generator(wf, pex.pop())
         )

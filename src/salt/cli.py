@@ -68,6 +68,13 @@ def scheduler():
     scheduler.Scheduler().loop()
 
 
+@app.command()
+def workflow_worker():
+    from salt.backend.worker import workflow_worker
+
+    workflow_worker.WorkflowWorker().loop()
+
+
 if __name__ == "__main__":
     import pathlib
 

@@ -46,10 +46,13 @@ class WorkflowWorker:
 
                 # Execute Workflow
                 result = subprocess.run(
-                    ["python", str(workflow_file_path)],
+                    ["python3.10", str(workflow_file_path)],
                     stdout=subprocess.PIPE,
                     stderr=subprocess.PIPE
                 )
+
+                logger.debug(result.stdout)
+                logger.debug(result)
 
             ch.basic_ack(delivery_tag=method.delivery_tag)  # Acknowledge successful processing
         except Exception as e:

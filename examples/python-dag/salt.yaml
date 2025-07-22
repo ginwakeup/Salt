@@ -4,7 +4,7 @@ paused: false
 
 schedule:
   type: "interval"
-  every_seconds: "5"
+  every_seconds: "30"
 
 triggers:
   - type: time

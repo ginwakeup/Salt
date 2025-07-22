@@ -33,18 +33,35 @@ services:
       - rabbitmq_data:/var/lib/rabbitmq
 
   salt_workflow_service:
-    image: salt:workflow-service
+    image: salt:latest
     build:
       context: .
     ports:
       - 50051:50051
+    environment:
+      RABBIT_URL: "rabbitmq"
+      REDIS_URL: "redis"
+      S3_ENDPOINT_URL: "http://minio:9000"
     entrypoint: "salt workflow-service"
 
   salt_scheduler:
-    image: salt:scheduler
+    image: salt:latest
     build:
       context: .
+    environment:
+      RABBIT_URL: "rabbitmq"
+      REDIS_URL: "redis"
     entrypoint: "salt scheduler"
+
+  salt_workflow_worker:
+    image: salt:latest
+    build:
+      context: .
+    environment:
+      RABBIT_URL: "rabbitmq"
+      REDIS_URL: "redis"
+      S3_ENDPOINT_URL: "http://minio:9000"
+    entrypoint: "salt workflow-worker"
 
 volumes:
   minio_data:

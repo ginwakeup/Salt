@@ -1,1 +1,1 @@
-salt build ../examples/python-dag
+salt build ../../examples/python-dag
