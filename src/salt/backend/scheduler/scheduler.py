@@ -2,6 +2,7 @@
 
 import time
 import json
+import uuid
 
 import redis
 import pika
@@ -22,10 +23,6 @@ class Scheduler:
             port=settings.redis_settings.redis_port,
             db=settings.redis_settings.redis_workflow_db,
         )
-        self._rabbit = pika.BlockingConnection(pika.ConnectionParameters(
-            host=settings.rabbit_settings.rabbit_url,
-            credentials=pika.PlainCredentials(settings.rabbit_settings.rabbit_user, settings.rabbit_settings.rabbit_password)
-        ))
 
     def loop(self):
         sched = BackgroundScheduler()
@@ -55,7 +52,12 @@ class Scheduler:
         TODO The handling of KILL signal (e.g. to stop the workflow) is handled using Kafka.
           Once the job is picked by a worker, the worker starts listening for KILL signals through Kafka or similar.
         """
-        channel = self._rabbit.channel()
+        rabbit = pika.BlockingConnection(pika.ConnectionParameters(
+            host=settings.rabbit_settings.rabbit_url,
+            credentials=pika.PlainCredentials(settings.rabbit_settings.rabbit_user,
+                                              settings.rabbit_settings.rabbit_password)
+        ))
+        channel = rabbit.channel()
         queue = workflow_data.get("queue", "default")
         queue = "workflows" if queue == "default" else queue
 
@@ -69,6 +71,9 @@ class Scheduler:
             )
         )
 
+        channel.close()
+        rabbit.close()
+
         logger.debug(f"Queued [{workflow_data['workflow_id']}] v{workflow_data['version']} to queue: {queue}")
 
 
@@ -80,17 +85,17 @@ class Scheduler:
             scheduler.add_job(
                 func=self.queue_workflow,
                 trigger=IntervalTrigger(seconds=int(schedule["every_seconds"])),
-                id=workflow_data.get("id"),
+                id=str(uuid.uuid4()),
                 args=[workflow_data],
-                replace_existing=True
+                replace_existing=False
             )
         elif schedule.get("type") == "cron":
             scheduler.add_job(
                 func=self.queue_workflow,
                 trigger=CronTrigger.from_crontab(schedule["cron"]),
-                id=workflow_data.get("id"),
+                id=str(uuid.uuid4()),
                 args=[workflow_data],
-                replace_existing=True
+                replace_existing=False
             )
         else:
             print(f"Unknown schedule type for workflow {workflow_id}")

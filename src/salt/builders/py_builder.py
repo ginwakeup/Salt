@@ -38,9 +38,7 @@ def build_pex(pyproject_path: pathlib.Path):
     container_project_dir = "/app"
 
     command = (
-        f"python -m build {container_project_dir} && "
-        f"pex {container_project_dir}/dist/*.whl "
-        f"-o {container_project_dir}/output/app.pex "
+        f"python -m build {container_project_dir}"
     )
     container = client.containers.run(
         image="salt:latest",
@@ -56,6 +54,8 @@ def build_pex(pyproject_path: pathlib.Path):
 
     exit_code = container.wait()["StatusCode"]
     logger.info(logs)
+    wheel = glob.glob(f"{str(dist_location)}/**/*.whl", recursive=True).pop()
+
     sys.argv = [
         "pex",
         f"{wheel}",
