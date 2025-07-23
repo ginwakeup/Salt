@@ -8,13 +8,15 @@ and build them with Salt framework.
 
 After building the tasks, Salt can schedule them in isolated contexts that have all the dependencies needed to run.
 
-## Why Salt over Airflow
-Airflow dependency management is complex. Due to the Pythonic structure, it enforces you to use Python and take care
-of dependencies, docker images and environments, most of the times leading to complex and clashing environments
+## Why Salt
+In most workflow managers (e.g. Airflow) dependency management is complex. Due to the Pythonic structure, it enforces you to use Python and take care
+of dependencies, docker images and environments, most of the time leading to complex and clashing environments
 that lead to a lot of work to keep organized.
 
-Salt removes all of this. Your DAG is self-contained with its dependencies and does not need anything but Salt framework
+Salt tries to remove all of this. Your Workflow is self-contained with its dependencies and does not need anything but Salt framework
 to execute.
+
+Tasks in the Workflows are coded using Salt framework.
 
 ## Getting Started
 Salt development requires `pdm` Python Package manager to be installed.
