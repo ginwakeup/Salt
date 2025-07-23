@@ -83,15 +83,20 @@ Workflow Pickup & Execution / Workers
         XCOM similar approach? A lot of problems with serialization especially with custom types.
     → Reports status/output
 
-## Build Python Workflows
+## Build a Python Workflow
 > pip install salt
 > salt build <project_path>
 
 The previous command outputs a `main.pex` file built from your python workflow wheel.
 This file is a standalone executable which bakes in all the dependencies needed to execute your workflow.
 
+The build process happens in a linux docker container to reduce platform compatibility issues.
+Right now Salt only supports running wortkflows on Linux, but in future it could support multiple build systems and platforms.
+
+Of course, the executable must be built with the same platform used by the workflow/task worker.
+
 ## Register a Python Workflow
-To register a Python Workflow and Schedule it:
+To register a Python Workflow and Start Scheduling it:
 > pip install salt
 > salt register-workflow <pyproject_path>
 
