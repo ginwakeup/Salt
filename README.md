@@ -1,5 +1,5 @@
 # Salt
-<img width="1256" height="631" alt="image" src="https://github.com/user-attachments/assets/aff5fb36-a5c9-4260-909a-50b07f428fac" />
+<img width="994" height="340" alt="image" src="https://github.com/user-attachments/assets/19382711-28f1-44ae-8ff6-93a9915f72c7" />
 
 Salt is a Workflow/Task Scheduler system that aims to minimize dependency management for users.
 
