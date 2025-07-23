@@ -9,8 +9,7 @@
 name: Upload Python Package
 
 on:
-  release:
-    types: [published]
+  push:
 
 permissions:
   contents: read
@@ -55,7 +54,7 @@ jobs:
       #
       # ALTERNATIVE: if your GitHub Release name is the PyPI project version string
       # ALTERNATIVE: exactly, uncomment the following line instead:
-      url: https://pypi.org/project/salt-py/${{ github.event.release.name }}
+      url: https://pypi.org/project/salt-py/0.2.0.dev0
 
     steps:
       - name: Retrieve release distributions
