@@ -103,10 +103,11 @@ To register a Python Workflow and Start Scheduling it:
 The project must have been built already through `salt build`.
 
 ### Generate Server gRPC Code
-> pip install salt
-> salt generate-server-code 
-e.g.
-> salt generate-server-code /Users/Iacopo/Documents/PyCharm/Salt/Salt/src/salt/server/grpc/protos /Users/Iacopo/Documents/PyCharm/Salt/Salt/src
+```pip install salt```
+
+```salt generate-server-code .src/salt/backend/workflow_service/grpc/protos ./src```
+
+Or by using sdk scripts in `./scripts/sdk`.
 
 Note: Protobuf Python Codegen relies on the protos folder structure to generate python imports.
 Therefore, it's important to keep a mirrored sub-folder tree inside `/grpc/protos` so that folder tree is used to build
