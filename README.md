@@ -1,5 +1,7 @@
 # Salt
-Salt is a Task Scheduler system with a difference.
+<img width="994" height="340" alt="image" src="https://github.com/user-attachments/assets/19382711-28f1-44ae-8ff6-93a9915f72c7" />
+
+Salt is a Workflow/Task Scheduler system that aims to minimize dependency management for users.
 
 You can write dags and tasks in your favourite language (between the supported ones), with a set of unique dependencies, 
 and build them with Salt framework.
