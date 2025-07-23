@@ -1,7 +1,7 @@
 [project]
-name = "Salt"
+name = "salt-py"
 version = "0.1.0"
-description = "Default template for PDM package"
+description = ""
 authors = [
     {name = "ginwakeup", email = "iacopoantonelli@gmail.com"},
 ]
