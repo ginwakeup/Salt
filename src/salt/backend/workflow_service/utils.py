@@ -47,7 +47,9 @@ def register_workflow(project_path: Path):
         salt_data = yaml.safe_load(f)
     wf = ParseDict(salt_data, Workflow())
 
-    with grpc.insecure_channel(f"{workflow_service_settings.workflow_service_url}:{workflow_service_settings.workflow_service_port}") as channel:
+    with grpc.insecure_channel(
+        f"{workflow_service_settings.workflow_service_url}:{workflow_service_settings.workflow_service_port}"
+    ) as channel:
         response = WorkflowServiceStub(channel=channel).RegisterWorkflow(
             request_generator(wf, pex.pop())
         )
@@ -57,6 +59,7 @@ def register_workflow(project_path: Path):
 def get_workflow_binary():
     """Given workflow metadata, downloads the binary from S3."""
     pass
+
 
 if __name__ == "__main__":
     import pathlib

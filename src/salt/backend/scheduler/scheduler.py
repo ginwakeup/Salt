@@ -52,30 +52,33 @@ class Scheduler:
         TODO The handling of KILL signal (e.g. to stop the workflow) is handled using Kafka.
           Once the job is picked by a worker, the worker starts listening for KILL signals through Kafka or similar.
         """
-        rabbit = pika.BlockingConnection(pika.ConnectionParameters(
-            host=settings.rabbit_settings.rabbit_url,
-            credentials=pika.PlainCredentials(settings.rabbit_settings.rabbit_user,
-                                              settings.rabbit_settings.rabbit_password)
-        ))
+        rabbit = pika.BlockingConnection(
+            pika.ConnectionParameters(
+                host=settings.rabbit_settings.rabbit_url,
+                credentials=pika.PlainCredentials(
+                    settings.rabbit_settings.rabbit_user,
+                    settings.rabbit_settings.rabbit_password,
+                ),
+            )
+        )
         channel = rabbit.channel()
         queue = workflow_data.get("queue", "default")
         queue = "workflows" if queue == "default" else queue
 
         channel.queue_declare(queue="workflows", durable=True)
         channel.basic_publish(
-            exchange='',
+            exchange="",
             routing_key=queue,
             body=json.dumps(workflow_data),
-            properties=pika.BasicProperties(
-                delivery_mode=2  # Make message persistent
-            )
+            properties=pika.BasicProperties(delivery_mode=2),  # Make message persistent
         )
 
         channel.close()
         rabbit.close()
 
-        logger.debug(f"Queued [{workflow_data['workflow_id']}] v{workflow_data['version']} to queue: {queue}")
-
+        logger.debug(
+            f"Queued [{workflow_data['workflow_id']}] v{workflow_data['version']} to queue: {queue}"
+        )
 
     def schedule_workflow(self, scheduler, workflow_data):
         schedule = workflow_data.get("schedule", {})
@@ -87,7 +90,7 @@ class Scheduler:
                 trigger=IntervalTrigger(seconds=int(schedule["every_seconds"])),
                 id=str(uuid.uuid4()),
                 args=[workflow_data],
-                replace_existing=False
+                replace_existing=False,
             )
         elif schedule.get("type") == "cron":
             scheduler.add_job(
@@ -95,7 +98,7 @@ class Scheduler:
                 trigger=CronTrigger.from_crontab(schedule["cron"]),
                 id=str(uuid.uuid4()),
                 args=[workflow_data],
-                replace_existing=False
+                replace_existing=False,
             )
         else:
             print(f"Unknown schedule type for workflow {workflow_id}")

@@ -10,9 +10,9 @@ class Redis(BaseSettings):
 
 
 class RabbitSettings(BaseSettings):
-    rabbit_url : Optional[str] = "localhost"
-    rabbit_port : Optional[int] = "5672"
-    rabbit_user : Optional[str] = "admin"
+    rabbit_url: Optional[str] = "localhost"
+    rabbit_port: Optional[int] = "5672"
+    rabbit_user: Optional[str] = "admin"
     rabbit_password: Optional[str] = "admin"
 
 

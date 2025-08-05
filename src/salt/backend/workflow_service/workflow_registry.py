@@ -1,4 +1,5 @@
 """The workflow registry class exposes utilities to manage Workflows in the workflow table."""
+
 import io
 import pathlib
 
@@ -29,7 +30,7 @@ class WorkflowRegistry:
             "s3",
             endpoint_url=settings.s3_settings.s3_endpoint_url,
             aws_access_key_id=settings.s3_settings.s3_aws_access_key_id,
-            aws_secret_access_key=settings.s3_settings.s3_aws_secret_access_key
+            aws_secret_access_key=settings.s3_settings.s3_aws_secret_access_key,
         )
 
     def register_workflow(self, request_iterator):
@@ -59,9 +60,9 @@ class WorkflowRegistry:
         self.s3_multipart_upload(s3_key, prepend_first(), wf_meta)
 
     def s3_multipart_upload(self, key, request_iterator, wf_meta):
-        upload_id = self._s3.create_multipart_upload(Bucket="workflows", Key=key, Metadata=wf_meta)[
-            "UploadId"
-        ]
+        upload_id = self._s3.create_multipart_upload(
+            Bucket="workflows", Key=key, Metadata=wf_meta
+        )["UploadId"]
         parts = []
         part_number = 1
         buffer = io.BytesIO()
@@ -77,7 +78,7 @@ class WorkflowRegistry:
                         Key=key,
                         PartNumber=part_number,
                         UploadId=upload_id,
-                        Body=buffer
+                        Body=buffer,
                     )
                     parts.append({"PartNumber": part_number, "ETag": response["ETag"]})
                     part_number += 1
@@ -91,7 +92,7 @@ class WorkflowRegistry:
                     Key=key,
                     PartNumber=part_number,
                     UploadId=upload_id,
-                    Body=buffer
+                    Body=buffer,
                 )
                 parts.append({"PartNumber": part_number, "ETag": response["ETag"]})
 
@@ -100,7 +101,7 @@ class WorkflowRegistry:
                 Bucket="workflows",
                 Key=key,
                 UploadId=upload_id,
-                MultipartUpload={"Parts": parts}
+                MultipartUpload={"Parts": parts},
             )
             logger.info("Workflow registered successfully.")
 
@@ -111,7 +112,9 @@ class WorkflowRegistry:
             )
             raise
 
-    def s3_download_workflow_binary(self, workflow_file_path: pathlib.Path, workflow: workflow_pb2.Workflow):
+    def s3_download_workflow_binary(
+        self, workflow_file_path: pathlib.Path, workflow: workflow_pb2.Workflow
+    ):
         s3_key = f"{workflow.workflow_id}/{workflow.version}/workflow.pex"
 
         self._s3.download_file("workflows", s3_key, workflow_file_path)

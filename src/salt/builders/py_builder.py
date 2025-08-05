@@ -23,12 +23,6 @@ def build_pex(pyproject_path: pathlib.Path):
 
     logger.info(f"Building project: {pyproject_path} to: {build_output}")
 
-    #builder = build.ProjectBuilder(pyproject_path)
-    #builder.build("wheel", output_directory=dist_location)
-
-    #logger.info(f"Building {pyproject_path} project into executable...")
-    #wheel = glob.glob(f"{str(dist_location)}/**/*.whl", recursive=True).pop()
-
     # Build happens in a docker container to ensure platform compatibility.
 
     client = docker.from_env()
@@ -42,16 +36,13 @@ def build_pex(pyproject_path: pathlib.Path):
     container = client.containers.run(
         image="salt:latest",
         command=["sh", "-c", command],
-        volumes={
-            str(pyproject_path): {"bind": container_project_dir, "mode": "rw"}
-        },
+        volumes={str(pyproject_path): {"bind": container_project_dir, "mode": "rw"}},
         detach=True,
         stdout=True,
-        stderr=True
+        stderr=True,
     )
     logs = container.logs().decode()
 
-    exit_code = container.wait()["StatusCode"]
     logger.info(logs)
     wheel = glob.glob(f"{str(dist_location)}/**/*.whl", recursive=True).pop()
 
@@ -67,8 +58,9 @@ def build_pex(pyproject_path: pathlib.Path):
     pex_main()
 
 
-if __name__ == '__main__':
-    python_dag = pathlib.Path(__file__).parent.parent.parent.parent / "examples" / "python-dag"
+if __name__ == "__main__":
+    python_dag = (
+        pathlib.Path(__file__).parent.parent.parent.parent / "examples" / "python-dag"
+    )
 
     build_pex(python_dag)
-

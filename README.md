@@ -1,22 +1,17 @@
 # Salt
 <img width="994" height="340" alt="image" src="https://github.com/user-attachments/assets/19382711-28f1-44ae-8ff6-93a9915f72c7" />
 
-Salt is a Workflow/Task Scheduler system that aims to minimize dependency management for users.
+Salt is a Workflow/Task Scheduler framework that does two things:
+1. Help reducing dependency management, by providing tools to package your workflow into executables along their dependencies;
+2. Provide a Framework that can be used to define distributed DAGs.
 
-You can write dags and tasks in your favourite language (between the supported ones), with a set of unique dependencies, 
-and build them with Salt framework.
-
-After building the tasks, Salt can schedule them in isolated contexts that have all the dependencies needed to run.
+You can write dags and tasks in a supported language, define your dependencies, and package all together using Salt.
 
 ## Why Salt
-In most workflow managers (e.g. Airflow) dependency management is complex. Due to the Pythonic structure, it enforces you to use Python and take care
-of dependencies, docker images and environments, most of the time leading to complex and clashing environments
-that lead to a lot of work to keep organized.
+In most workflow managers (e.g. Airflow) dependency management can get extremely complex.
 
-Salt tries to remove all of this. Your Workflow is self-contained with its dependencies and does not need anything but Salt framework
-to execute.
-
-Tasks in the Workflows are coded using Salt framework.
+Salt simplifies the dependency management while still providing a DAG/Task Scheduling Framework. 
+Your Workflow is self-contained with its dependencies and does not need anything but Salt framework to execute.
 
 ## Getting Started
 Salt development requires `pdm` Python Package manager to be installed.
