@@ -1,5 +1,6 @@
 import redis
 import boto3
+import pika
 from botocore import client
 
 from typing import Optional
@@ -28,6 +29,17 @@ class RabbitSettings(BaseSettings):
     rabbit_user: Optional[str] = "admin"
     rabbit_password: Optional[str] = "admin"
 
+    @computed_field(return_type=pika.BlockingConnection)
+    def rabbit_client(self):
+        pika.BlockingConnection(
+            pika.ConnectionParameters(
+                host=self.rabbit_url,
+                credentials=pika.PlainCredentials(
+                    self.rabbit_user,
+                    self.rabbit_password,
+                ),
+            )
+        )
 
 class S3Settings(BaseSettings):
     s3_endpoint_url: Optional[str] = "http://localhost:9000"

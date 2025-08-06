@@ -18,6 +18,7 @@ from loguru import logger
 class Scheduler:
     def __init__(self):
         self._redis = settings.redis_settings.redis_client
+        self._rabbit = settings.rabbit_settings.rabbit_client
 
     def loop(self):
         sched = BackgroundScheduler()
@@ -47,16 +48,7 @@ class Scheduler:
         TODO The handling of KILL signal (e.g. to stop the workflow) is handled using Kafka.
           Once the job is picked by a worker, the worker starts listening for KILL signals through Kafka or similar.
         """
-        rabbit = pika.BlockingConnection(
-            pika.ConnectionParameters(
-                host=settings.rabbit_settings.rabbit_url,
-                credentials=pika.PlainCredentials(
-                    settings.rabbit_settings.rabbit_user,
-                    settings.rabbit_settings.rabbit_password,
-                ),
-            )
-        )
-        channel = rabbit.channel()
+        channel = self._rabbit.channel()
         queue = workflow_data.get("queue", "default")
         queue = "workflows" if queue == "default" else queue
 
