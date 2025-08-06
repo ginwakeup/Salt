@@ -1,5 +1,10 @@
+import redis
+import boto3
+from botocore import client
+
 from typing import Optional
 
+from pydantic import computed_field
 from pydantic_settings import BaseSettings
 
 
@@ -7,6 +12,14 @@ class Redis(BaseSettings):
     redis_url: Optional[str] = "localhost"
     redis_port: Optional[int] = "6379"
     redis_workflow_db: Optional[int] = 0
+
+    @computed_field(return_type=redis.Redis)
+    def redis_client(self):
+        return redis.Redis(
+            host=self.redis_url,
+            port=self.redis_port,
+            db=self.redis_workflow_db,
+        )
 
 
 class RabbitSettings(BaseSettings):
@@ -21,6 +34,14 @@ class S3Settings(BaseSettings):
     s3_aws_access_key_id: Optional[str] = "miniadmin"
     s3_aws_secret_access_key: Optional[str] = "miniadmin"
 
+    @computed_field(return_type=client.BaseClient)
+    def s3_client(self):
+        return boto3.client(
+            "s3",
+            endpoint_url=self.s3_endpoint_url,
+            aws_access_key_id=self.s3_aws_access_key_id,
+            aws_secret_access_key=self.s3_aws_secret_access_key,
+        )
 
 class WorkflowServiceSettings(BaseSettings):
     workflow_service_url: Optional[str] = "localhost"

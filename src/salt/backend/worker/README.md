@@ -41,3 +41,19 @@ def my_dynamic_task
 ```
 
 Only the first one will be executed on the Worker that picked the workflow, while the others will be distributed.
+
+# Task & Workflow Execution
+The Workflow Worker is the component that takes care of initializing, monitoring and concluding the execution of an entire workflow.
+
+Tasks will be queued by the Workflow Worker that picked the workflow, using the information defined by the user:
+- type of task
+- task queues
+- arguments
+and so on.
+
+Once the Workflow Worker iterates through all the defined tasks in the Workflow and builds the DAG locally, it will start
+queuing them to remote queues (remote tasks) or run them locally.
+
+Workflows themselves can have queues, so users can define totally isolated fleets of Workflow Workers that do not affect each other.
+
+Tasks are executed on Workflow Workers that have been configured to listen for updates on a specific Queue.

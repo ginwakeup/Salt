@@ -4,7 +4,6 @@ import time
 import json
 import uuid
 
-import redis
 import pika
 
 from apscheduler.schedulers.background import BackgroundScheduler
@@ -18,11 +17,7 @@ from loguru import logger
 
 class Scheduler:
     def __init__(self):
-        self._redis = redis.Redis(
-            host=settings.redis_settings.redis_url,
-            port=settings.redis_settings.redis_port,
-            db=settings.redis_settings.redis_workflow_db,
-        )
+        self._redis = settings.redis_settings.redis_client
 
     def loop(self):
         sched = BackgroundScheduler()

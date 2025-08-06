@@ -1,10 +1,6 @@
 """The workflow registry class exposes utilities to manage Workflows in the workflow table."""
-
 import io
 import pathlib
-
-import redis
-import boto3
 import json
 import uuid
 
@@ -21,17 +17,8 @@ MIN_PART_SIZE = 5 * 1024 * 1024  # 5MB
 
 class WorkflowRegistry:
     def __init__(self):
-        self._redis = redis.Redis(
-            host=settings.redis_settings.redis_url,
-            port=settings.redis_settings.redis_port,
-            db=settings.redis_settings.redis_workflow_db,
-        )
-        self._s3 = boto3.client(
-            "s3",
-            endpoint_url=settings.s3_settings.s3_endpoint_url,
-            aws_access_key_id=settings.s3_settings.s3_aws_access_key_id,
-            aws_secret_access_key=settings.s3_settings.s3_aws_secret_access_key,
-        )
+        self._redis = settings.redis_settings.redis_client
+        self._s3 = settings.s3_settings.s3_client
 
     def register_workflow(self, request_iterator):
         """This method registers a user uploaded workflow in the backend registry."""

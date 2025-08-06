@@ -22,6 +22,7 @@ from loguru import logger
 
 
 class WorkflowWorker:
+
     def __init__(self):
         self._rabbit = pika.BlockingConnection(
             pika.ConnectionParameters(
