@@ -2,7 +2,7 @@
 name = "salt-py"
 description = ""
 authors = [
-    {name = "ginwakeup", email = "iacopoantonelli@gmail.com"},
+    {name = "ginwakeup", email = "ginwakeup@gmail.com"},
 ]
 dynamic = ["version"]
 dependencies = [
